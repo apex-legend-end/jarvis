@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' https://api.anthropic.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="theme-color" content="#060b14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Jarvis</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="off">
+  <div id="app">
+    <header class="top">
+      <button id="powerBtn" class="power" type="button" aria-pressed="false" aria-label="Power">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>
+      </button>
+      <div class="titles">
+        <h1 id="title">Jarvis</h1>
+        <p id="status">Asleep. Tap the power button.</p>
+      </div>
+      <button id="settingsBtn" class="iconbtn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </header>
+
+    <div id="timers" class="timers" aria-live="polite"></div>
+    <section id="log" class="log" aria-live="polite"></section>
+    <section id="pending" class="pending" aria-live="polite"></section>
+
+    <footer class="bottom">
+      <p id="hint" class="hint"></p>
+      <div class="controls">
+        <form id="typeForm" autocomplete="off">
+          <input id="typeInput" type="text" placeholder="…or type to me" enterkeyhint="send" aria-label="Type a message">
+          <button type="submit" class="sendbtn" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <button id="mic" class="orb" type="button" aria-label="Talk to Jarvis">
+          <span class="ring r1"></span><span class="ring r2"></span>
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="settings" class="sheet" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+    <div class="sheet-head">
+      <h2>Settings</h2>
+      <button id="closeSettings" type="button" class="done">Done</button>
+    </div>
+
+    <div class="sheet-body">
+      <section class="card" id="installCard" hidden>
+        <h3>Install on this phone</h3>
+        <p class="muted">Adds Jarvis to your home screen like a normal app.</p>
+        <button id="installBtn" type="button" class="btn">Install Jarvis</button>
+      </section>
+
+      <section class="card">
+        <h3>Brain (Claude)</h3>
+        <label class="field">
+          <span>Claude API key</span>
+          <div class="row">
+            <input type="password" data-s="apiKey" id="apiKey" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button id="toggleKey" type="button" class="btn small">Show</button>
+          </div>
+          <small class="muted">Saved only on this phone. It is sent only to Claude (api.anthropic.com) and is not in the app's code. Get a key at console.anthropic.com, and set a monthly spend limit there.</small>
+        </label>
+        <label class="field">
+          <span>Model</span>
+          <select data-s="model" id="model">
+            <option value="claude-haiku-5-5">Claude Haiku 5.5: fastest and cheapest</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5: balanced</option>
+            <option value="claude-opus-5-5">Claude Opus 5.5: smartest, slower</option>
+            <option value="custom">Other (type a model name)</option>
+          </select>
+        </label>
+        <label class="field" id="customModelField" hidden>
+          <span>Model name</span>
+          <input type="text" data-s="customModel" placeholder="claude-…" autocapitalize="off" spellcheck="false">
+        </label>
+        <div class="row">
+          <button id="testBtn" type="button" class="btn">Test connection</button>
+          <span id="testResult" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Personality</h3>
+        <label class="field"><span>Assistant name</span><input type="text" data-s="assistantName" maxlength="30"></label>
+        <label class="field"><span>Your name (so it can address you)</span><input type="text" data-s="userName" maxlength="40" placeholder="optional"></label>
+        <label class="field">
+          <span>Personality</span>
+          <textarea data-s="personality" rows="5"></textarea>
+        </label>
+        <label class="field"><span>Greeting when switched on</span><input type="text" data-s="greeting" maxlength="160"><small class="muted">Use {time} for morning/afternoon/evening, {name} for your name, {assistant} for its name.</small></label>
+        <button id="resetPersonality" type="button" class="btn small ghost">Reset to calm British butler</button>
+      </section>
+
+      <section class="card">
+        <h3>Voice</h3>
+        <label class="field"><span>Voice</span><select id="voiceSelect"></select></label>
+        <label class="field"><span>Speed <output data-for="rate"></output></span><input type="range" data-s="rate" min="0.6" max="1.6" step="0.05"></label>
+        <label class="field"><span>Pitch <output data-for="pitch"></output></span><input type="range" data-s="pitch" min="0.5" max="1.5" step="0.05"></label>
+        <label class="field">
+          <span>Language I speak</span>
+          <select data-s="speechLang">
+            <option value="">Automatic (phone language)</option>
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-AU">English (Australia)</option>
+            <option value="en-CA">English (Canada)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="es-ES">Español (España)</option>
+            <option value="es-US">Español (US)</option>
+            <option value="fr-FR">Français</option>
+            <option value="de-DE">Deutsch</option>
+            <option value="it-IT">Italiano</option>
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="ja-JP">日本語</option>
+            <option value="ko-KR">한국어</option>
+            <option value="hi-IN">हिन्दी</option>
+          </select>
+        </label>
+        <button id="sampleBtn" type="button" class="btn small">Hear a sample</button>
+      </section>
+
+      <section class="card">
+        <h3>Sounds</h3>
+        <label class="switchrow"><span>Chimes<small class="muted">Little sounds when listening, thinking and finishing.</small></span><input type="checkbox" class="switch" data-s="chimes"></label>
+        <label class="field"><span>Sound style</span><select data-s="chimeStyle" id="chimeStyle"></select></label>
+        <label class="field"><span>Volume <output data-for="volume"></output></span><input type="range" data-s="volume" min="0" max="1" step="0.05"></label>
+        <label class="switchrow"><span>Greeting when switched on<small class="muted">Jarvis says hello out loud.</small></span><input type="checkbox" class="switch" data-s="greetOn"></label>
+        <div class="chips" id="previewSounds"></div>
+      </section>
+
+      <section class="card">
+        <h3>Abilities</h3>
+        <p class="muted">Switch off anything you don't want Jarvis to use.</p>
+        <div id="abilityList"></div>
+      </section>
+
+      <section class="card">
+        <h3>Saved people</h3>
+        <p class="muted">So you can say "call Mum" or "message Sam on Instagram". One per line: name | phone | Instagram name. Stays on this phone.</p>
+        <textarea data-s="people" rows="4" placeholder="Mum | +15551234567 | mum_ig&#10;Sam | +15557654321 | sam.smith"></textarea>
+      </section>
+
+      <section class="card">
+        <h3>Memory</h3>
+        <div id="memoryList" class="memlist"></div>
+        <button id="clearMemory" type="button" class="btn small ghost">Forget everything</button>
+      </section>
+
+      <section class="card">
+        <h3>Instagram helper app</h3>
+        <label class="switchrow"><span>Use the helper app<small class="muted">Turn on after installing the separate Jarvis Instagram helper (Part 2). It lets Jarvis search people, type direct messages and prepare stories, asking you before anything is sent.</small></span><input type="checkbox" class="switch" data-s="helperApp"></label>
+      </section>
+
+      <section class="card">
+        <h3>Other</h3>
+        <label class="field"><span>Units</span>
+          <select data-s="units"><option value="auto">Automatic</option><option value="imperial">°F and miles</option><option value="metric">°C and kilometres</option></select>
+        </label>
+        <div class="row wrap">
+          <button id="notifBtn" type="button" class="btn small">Allow timer notifications</button>
+          <button id="eraseBtn" type="button" class="btn small danger">Erase everything on this phone</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

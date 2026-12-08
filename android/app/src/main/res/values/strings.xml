@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Jarvis Instagram Helper</string>
+    <string name="service_label">Jarvis Instagram Helper</string>
+    <string name="service_description">Lets Jarvis operate the Instagram app for you: search people, type direct messages and prepare stories. It only works inside Instagram and asks you before anything is sent or posted.</string>
+</resources>

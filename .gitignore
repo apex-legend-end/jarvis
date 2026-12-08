@@ -1,0 +1,7 @@
+# Android build leftovers (never needed in the repo)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+.DS_Store
